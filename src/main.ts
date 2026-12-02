@@ -951,31 +951,35 @@ zk.screen<{ cardId: string }>("file", {
     const suggestions = d.tagText
       ? d.libraryTags.filter((t) => !d.tags.includes(t) && t.toLowerCase().includes(d.tagText.toLowerCase())).slice(0, 8)
       : [];
-    return zk.ui.column([
-      zk.ui.text(d.card.title, { style: "title", lines: 2, math: true }),
-      d.old.length > 0 &&
-        zk.ui.notice(`Already in your library — filing adds a second item. The old one holds ${notes} note${notes === 1 ? "" : "s"}.`),
-      // A one-chip set reads as a switch: on, the old copy goes to the trash (after the app asks).
-      d.old.length > 0 &&
-        zk.ui.chips({
-          id: "replace",
-          chips: [{ id: "trash", title: "Move the old one to the trash" }],
-          selected: d.replace ? ["trash"] : [],
-        }),
-      zk.ui.search({ id: "find", placeholder: "Collection", focus: true }),
-      zk.ui.list({ id: "collections", rows: collectionRows(d), empty: "No collection matches" }),
-      zk.ui.text("Tags", { style: "label" }),
-      // Chosen tags are selected chips (tap to drop); matches for what is typed follow, unselected.
-      (d.tags.length > 0 || suggestions.length > 0) &&
-        zk.ui.chips({ id: "tags", chips: [...d.tags, ...suggestions], selected: d.tags }),
-      zk.ui.field({ id: "tag", placeholder: "Add a tag", value: d.tagText }),
-      zk.ui.field({ id: "note", label: "Note", lines: 3 }),
-      d.previewAnnotations.length > 0 &&
-        zk.ui.notice(
-          `${d.previewAnnotations.length} preview highlight${d.previewAnnotations.length === 1 ? "" : "s"} will be attached as a note.`,
-        ),
-      zk.ui.button({ id: "file", title: chosen ? `File into ${chosen.name}` : "Keep (no collection)", primary: true }),
-    ]);
+    const compactFile = zk.display.height < 1400;
+    return zk.ui.column(
+      [
+        zk.ui.text(d.card.title, { style: "title", lines: compactFile ? 1 : 2, math: true }),
+        d.old.length > 0 &&
+          zk.ui.notice(`Already in your library — filing adds a second item. The old one holds ${notes} note${notes === 1 ? "" : "s"}.`),
+        // A one-chip set reads as a switch: on, the old copy goes to the trash (after the app asks).
+        d.old.length > 0 &&
+          zk.ui.chips({
+            id: "replace",
+            chips: [{ id: "trash", title: "Move the old one to the trash" }],
+            selected: d.replace ? ["trash"] : [],
+          }),
+        zk.ui.search({ id: "find", placeholder: "Collection", focus: true }),
+        zk.ui.list({ id: "collections", rows: collectionRows(d), empty: "No collection matches" }),
+        zk.ui.text("Tags", { style: "label" }),
+        // Chosen tags are selected chips (tap to drop); matches for what is typed follow, unselected.
+        (d.tags.length > 0 || suggestions.length > 0) &&
+          zk.ui.chips({ id: "tags", chips: [...d.tags, ...suggestions], selected: d.tags }),
+        zk.ui.field({ id: "tag", placeholder: "Add a tag", value: d.tagText }),
+        zk.ui.field({ id: "note", label: "Note", lines: compactFile ? 2 : 3 }),
+        d.previewAnnotations.length > 0 &&
+          zk.ui.notice(
+            `${d.previewAnnotations.length} preview highlight${d.previewAnnotations.length === 1 ? "" : "s"} will be attached as a note.`,
+          ),
+        zk.ui.button({ id: "file", title: chosen ? `File into ${chosen.name}` : "Keep (no collection)", primary: true }),
+      ],
+      compactFile ? { gap: "small" } : {},
+    );
   },
   onEvent: async (e, { cardId }) => {
     if (e.kind === "open") {
