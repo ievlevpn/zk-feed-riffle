@@ -660,6 +660,19 @@ let keptCard: Card | null = null;
 /** The card the filing screen just kept (it closes with a line; the deck picks the card up here). */
 let justFiled: Card | null = null;
 
+function actionPill(id: string, title: string, width: zk.ui.Width = "auto"): zk.ui.Block {
+  return zk.ui.box(
+    zk.ui.text(`  ${title}  `, {
+      font: "sans",
+      size: "small",
+      weight: "bold",
+      align: "center",
+      lines: 1,
+    }),
+    { id, border: "thin", pad: "small", radius: "small", width },
+  );
+}
+
 zk.screen("deck", {
   title: "Feed Riffle",
   main: true,
@@ -669,10 +682,14 @@ zk.screen("deck", {
     const s = v.s;
     const cards = cardsIn(v);
     const top = cards[0];
-    const header = zk.ui.row([
-      zk.ui.text(`${feedName(s, s.current)} · ${cards.length} left`, { style: "label" }),
-      zk.ui.button({ id: "feeds", title: "Feeds" }),
-    ]);
+    const compact = zk.display.height < 1400;
+    const header = zk.ui.row(
+      [
+        zk.ui.text(`${feedName(s, s.current)} · ${cards.length} left`, { style: "label", lines: 1 }),
+        actionPill("feeds", "Feeds"),
+      ],
+      { align: "center", gap: "small" },
+    );
     // No card left: the sitting ends on its summary, with the feeds that still have cards.
     if (!top) {
       return zk.ui.column([
@@ -682,7 +699,7 @@ zk.screen("deck", {
         message && zk.ui.notice(message, keptCard ? { id: "kept" } : undefined),
       ]);
     }
-    const recent = await recentCollections(s.recent);
+    const recent = (await recentCollections(s.recent)).slice(0, compact ? 4 : LIMITS.recent);
     return zk.ui.column([
       header,
       // Swipe left: discard; right: keep. The app turns the card like a page.
@@ -696,10 +713,13 @@ zk.screen("deck", {
         { id: "skip", title: "Skip" },
         { id: "keep", title: "Keep", primary: true },
       ]),
-      zk.ui.buttons([
-        { id: "undo", title: "Undo" },
-        { id: "done", title: "Done" },
-      ]),
+      zk.ui.row(
+        [
+          actionPill("undo", "Undo", "fill"),
+          actionPill("done", "Done", "fill"),
+        ],
+        { gap: "small" },
+      ),
       // Right after a keep, the notice opens the kept paper: tap "Kept into …" to read it.
       message && zk.ui.notice(message, keptCard ? { id: "kept" } : undefined),
     ]);
